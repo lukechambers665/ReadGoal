@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>25 Pages a Day</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { margin-bottom: 10px; }
+    button {
+      padding: 15px 25px;
+      font-size: 18px;
+      margin: 10px;
+    }
+    progress {
+      width: 100%;
+      height: 25px;
+    }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 20px;
+    }
+    .day {
+      padding: 10px;
+      background: #ddd;
+      font-size: 12px;
+    }
+    .done {
+      background: #7dd87d;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📖 Read 25 Pages</h1>
+<p id="status"></p>
+
+<button onclick="checkOff()">✅ I Read Today</button>
+
+<h3>Progress to 3,000 Pages</h3>
+<progress id="bar" value="0" max="3000"></progress>
+<p id="count"></p>
+
+<h3>📆 This Month</h3>
+<div class="calendar" id="calendar"></div>
+
+<script>
+const DAILY = 25;
+let pages = Number(localStorage.getItem("pages")) || 455;
+let days = JSON.parse(localStorage.getItem("days") || "{}");
+
+document.getElementById("bar").value = pages;
+document.getElementById("count").textContent = `${pages} / 3000 pages`;
+
+function todayKey() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function checkOff() {
+  const key = todayKey();
+  if (days[key]) return alert("Already checked off today!");
+  days[key] = true;
+  pages += DAILY;
+  localStorage.setItem("pages", pages);
+  localStorage.setItem("days", JSON.stringify(days));
+  location.reload();
+}
+
+function buildCalendar() {
+  const cal = document.getElementById("calendar");
+  cal.innerHTML = "";
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const total = new Date(year, month + 1, 0).getDate();
+
+  for (let d = 1; d <= total; d++) {
+    const date = new Date(year, month, d);
+    const key = date.toISOString().split("T")[0];
+    const div = document.createElement("div");
+    div.className = "day" + (days[key] ? " done" : "");
+    div.textContent = d;
+    cal.appendChild(div);
+  }
+}
+
+buildCalendar();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+</body>
+</html>
